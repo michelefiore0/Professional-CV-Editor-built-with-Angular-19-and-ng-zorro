@@ -8,7 +8,8 @@ export function developerSample(index = 0): Resume {
     name: 'Michele Fiore',
     role: 'Sviluppatore software · Angular e Python',
     web: 'github.com/michelefiore0',
-    summary: 'Sviluppo applicazioni web in TypeScript e strumenti di automazione in Python. Nei miei progetti do priorità al controllo sui dati: chi usa Ritratto può conservare il CV in locale e chi organizza i propri file può verificare ogni spostamento prima di eseguirlo.',
+    summary: 'Sviluppo interfacce web e mobile con Angular e Ionic e strumenti da riga di comando in Python. Mi occupo del passaggio dai dati alle azioni disponibili per l’utente, dalla validazione degli input alla gestione degli errori. Verifico i flussi con test automatici e prove su schermi di diverse dimensioni.',
+    spacing: 12,
     layout: layouts[index] ?? layouts[0],
     font: ats ? fonts[0] : fonts[index],
     accent: ats ? palette[0] : palette[index],
@@ -16,16 +17,18 @@ export function developerSample(index = 0): Resume {
     sections: [
       section('Progetti', [
         entry('Ritratto · Editor di curriculum', 'Angular 19, TypeScript, SCSS', '',
-          'Ho sviluppato un editor con anteprima in tempo reale, sezioni riordinabili e bozze locali. Ho separato i layout grafici dalla vista lineare per esportare lo stesso CV in PDF, Word e testo semplice.'),
+          'Ho separato i dati del CV dai modelli grafici per consentire il cambio di layout senza perdere le modifiche. Ho introdotto la migrazione delle bozze JSON e una vista lineare per PDF, DOCX e testo semplice. Caricando le librerie PDF solo al bisogno, la build iniziale è scesa da 2,26 a 1,66 MB.'),
+        entry('Las Vegas · Tavolo di gioco interattivo', 'Angular, Ionic, SCSS', '',
+          'Ho suddiviso il tavolo in componenti per carte e postazioni. Per impedire puntate non valide, l’interfaccia accetta solo i valori consentiti dal server. Ho adattato la disposizione delle carte agli schermi piccoli e curato la navigazione da tastiera e la riduzione delle animazioni.'),
         entry('Auto File Organizer', 'Python, JSON, SHA-256', '',
-          'Ho realizzato uno strumento da riga di comando che classifica i file per estensione e riconosce i duplicati confrontando gli hash SHA-256. Una simulazione mostra le operazioni previste senza modificare i file.')
+          'Ho automatizzato la classificazione dei file tramite regole configurabili in JSON. Il confronto degli hash SHA-256 permette di isolare i duplicati senza sovrascrivere gli originali. Ho previsto una simulazione degli spostamenti, esecuzioni periodiche e un registro delle operazioni.')
       ]),
       section('Competenze', [
-        'Angular', 'TypeScript', 'Python', 'HTML', 'CSS e SCSS', 'GitHub Actions', 'Jasmine', 'Karma'
+        'Angular', 'Ionic', 'TypeScript', 'Python', 'SCSS', 'pandas', 'scikit-learn', 'GitHub Actions', 'Jasmine', 'Karma'
       ].map(skill => entry(skill))),
       section('Formazione', [
         entry('Ingegneria della Conoscenza', 'Progetto universitario di gruppo', '2022 – 2023',
-          'In un gruppo di tre persone ho lavorato alla preparazione dei dati e a un progetto Python con un sistema esperto e modelli di apprendimento supervisionato e non supervisionato.')
+          'In un team di tre persone ho collaborato a un progetto di analisi dati in Python. Abbiamo preparato i dati con pandas, separato i campioni di addestramento e test per la classificazione con KNN e usato K-means per individuare gruppi di osservazioni simili.')
       ])
     ]
   };

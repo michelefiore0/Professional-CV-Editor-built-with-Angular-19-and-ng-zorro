@@ -85,6 +85,6 @@ describe('Developer demo', () => {
   });
   it('keeps edits separate from the next copy', () => {
     developerSample().sections[0].items.pop();
-    expect(developerSample().sections[0].items.length).toBe(2);
+    expect(developerSample().sections[0].items.length).toBe(3);
   });
 });

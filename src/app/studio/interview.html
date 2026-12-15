@@ -1,0 +1,57 @@
+<button class="launch" (click)="panel.showModal()">{{pending?'Riprendi il questionario':'Racconta un progetto'}}</button>
+<dialog #panel aria-labelledby="question">
+  <header>
+    <strong>Dal progetto al CV · {{step+1}} / 4</strong>
+    <button (click)="panel.close()" aria-label="Chiudi e conserva in memoria">×</button>
+  </header>
+  <progress [value]="step+1" max="4"></progress>
+  <h2 id="question">{{headings[step]}}</h2>
+  @switch(step){
+    @case(0){
+      <p>Usa un nome generico per i progetti riservati. Le risposte restano in memoria fino al cambio di documento o alla chiusura della pagina.</p>
+      <label>Come chiameresti il progetto?
+        <input [(ngModel)]="input.project" placeholder="Portale per la gestione degli ordini">
+      </label>
+      <label>Che ruolo avevi nel team?<input [(ngModel)]="input.role" placeholder="Sviluppatore frontend"></label>
+      <label>In quale periodo?<input [(ngModel)]="input.dates" placeholder="2024 – 2025"></label>
+      <label>Chi lo usava e quale problema aveva?
+        <textarea rows="3" [(ngModel)]="input.context" placeholder="Gli operatori controllavano gli ordini su tre sistemi separati."></textarea>
+      </label>
+    }
+    @case(1){
+      <p>Descrivi solo il lavoro che hai svolto tu. Parti da un ticket concreto, poi aggiungi le attività ricorrenti.</p>
+      <label>Di cosa ti occupavi? Una frase per riga
+        <textarea rows="6" [(ngModel)]="input.tasks" placeholder="Ho integrato le API degli ordini nella schermata di ricerca.&#10;Ho scritto test per gli errori di rete."></textarea>
+      </label>
+      <label>Quali strumenti hai usato direttamente?
+        <input [(ngModel)]="input.tools" placeholder="Angular, RxJS, Jasmine">
+      </label>
+    }
+    @case(2){
+      <p>Usa numeri solo se li conosci. Puoi saltare le domande senza aggiungere stime.</p>
+      <label>Cosa è cambiato per chi usa il prodotto?
+        <textarea rows="3" [(ngModel)]="input.outcome" placeholder="Gli operatori ora consultano tutti gli ordini da una sola pagina."></textarea>
+      </label>
+      <label>Come avete verificato il risultato?
+        <textarea rows="3" [(ngModel)]="input.evidence" placeholder="Abbiamo provato il flusso con gli operatori del turno serale."></textarea>
+      </label>
+    }
+    @case(3){
+      <p>La bozza riordina le tue frasi. Correggi il testo prima di inserirlo. Le risposte originali non vengono salvate nel CV.</p>
+      <label>Sezione<select [(ngModel)]="destination"><option>Progetti</option><option>Esperienze</option></select></label>
+      <label>Titolo<input [(ngModel)]="draft.title"></label>
+      <label>Ruolo<input [(ngModel)]="draft.org"></label>
+      <label>Periodo<input [(ngModel)]="draft.dates"></label>
+      <label>Descrizione<textarea rows="8" [(ngModel)]="draft.description"></textarea></label>
+    }
+  }
+  <footer>
+    @if(step){<button (click)="step=step-1;panel.scrollTop=0">Indietro</button>}
+    @else{<button (click)="discard(panel)">Annulla</button>}
+    @if(step===3){
+      <button class="primary" [disabled]="!draft.title.trim() || !draft.description.trim()" (click)="apply.emit(panel)">Inserisci nel CV</button>
+    }@else{
+      <button class="primary" [disabled]="step===0 ? !input.project.trim() : step===1 && !input.tasks.trim()" (click)="next(panel)">{{step===2?'Prepara la voce':'Continua'}}</button>
+    }
+  </footer>
+</dialog>
