@@ -55,6 +55,7 @@
   <main>
     <aside>
       <nav>@for(t of tabs;track t){<button [attr.aria-pressed]="tab===$index" (click)="tab=$index">{{t}}</button>}</nav>
+      <cv-interview [hidden]="tab!==0" (apply)="acceptProject($event)" />
       @if(tab===0){
         <div class="row lead"><select aria-label="Profilo iniziale" [(ngModel)]="profile">
           @for(p of profiles;track p){<option>{{p}}</option>}

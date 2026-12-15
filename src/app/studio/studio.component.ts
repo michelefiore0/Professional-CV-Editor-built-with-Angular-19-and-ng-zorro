@@ -1,12 +1,14 @@
+import { InterviewComponent } from "./interview.component";
+import { insertProject } from "./interview";
 import { developerSample } from './developer';
-import { Component, HostListener } from '@angular/core';
+import { Component, HostListener, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { contrast, shapes, compare, create, entry, example, fonts, labels, layouts, move, palette, parse, plain, Resume, section, Section, visible } from './resume';
 import { PaperComponent } from './paper.component';
 import { maxBytes } from '../models/cv-file';
 
 @Component({
-  selector:'app-root', standalone:true, imports:[FormsModule,PaperComponent],
+  selector:'app-root', standalone:true, imports:[FormsModule,PaperComponent,InterviewComponent],
   templateUrl:'./studio.html',styleUrl:'./studio.scss'
 })
 export class StudioComponent {
@@ -84,7 +86,7 @@ export class StudioComponent {
   get dirty(){return this.saved!==this.snapshot;}
   @HostListener('window:beforeunload',['$event'])
   protect(event:BeforeUnloadEvent){
-    if(this.dirty){event.preventDefault();event.returnValue=true;}
+    if(this.dirty || this.interview?.pending){event.preventDefault();event.returnValue=true;}
   }
   notify(text:string){
     this.message=text;
@@ -104,9 +106,23 @@ export class StudioComponent {
     const value=from.pop();
     if(value){to.push(this.snapshot);this.snapshot=value;this.cv=parse(value);}
   }
+  @ViewChild(InterviewComponent) interview?:InterviewComponent;
+  acceptProject(panel:HTMLDialogElement){
+    const form=this.interview;
+    if(!form) return;
+    if(!insertProject(this.cv,form.draft,form.destination)){
+      alert("Limite raggiunto. Riduci il numero di sezioni o voci.");
+      return;
+    }
+    this.changed();
+    form.reset();
+    panel.close();
+    this.notify("Voce aggiunta. Salva il CV per conservarla.");
+  }
   open(cv:Resume,imported=false){
-    if(this.dirty && !confirm('Sostituire il documento? Le modifiche non salvate andranno perse.')) return false;
+    if((this.dirty || this.interview?.pending) && !confirm('Sostituire il documento? Le modifiche non salvate andranno perse.')) return false;
     this.welcome=false;
+    this.interview?.reset();
     this.terms='';
     this.cv=structuredClone(cv);
     this.snapshot=JSON.stringify(this.cv);
