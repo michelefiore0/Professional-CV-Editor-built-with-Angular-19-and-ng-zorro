@@ -9,7 +9,19 @@ import { maxBytes } from '../models/cv-file';
   templateUrl:'./studio.html',styleUrl:'./studio.scss'
 })
 export class StudioComponent {
+  welcome=window.matchMedia('(max-width: 800px)').matches;
+  selected=0;
+  samples=layouts.map((layout,index)=>({...example(),layout,accent:palette[index],font:fonts[index]}));
   cv=example();
+  begin(){
+    const {layout,accent,font}=this.samples[this.selected];
+    this.open({...create(this.profile),layout,accent,font});
+  }
+  drafts(){
+    this.welcome=false;
+    this.tab=2;
+    window.scrollTo(0,0);
+  }
   tabs=['Contenuti','Design','Archivio','Verifica'];
   terms='';
   get matches(){return compare(this.cv,this.terms);}
@@ -78,6 +90,7 @@ export class StudioComponent {
   }
   open(cv:Resume,imported=false){
     if(this.dirty && !confirm('Sostituire il documento? Le modifiche non salvate andranno perse.')) return;
+    this.welcome=false;
     this.terms='';
     this.cv=structuredClone(cv);
     this.snapshot=JSON.stringify(this.cv);

@@ -82,3 +82,33 @@ nav button{padding-inline:3px;font-size:13px}
 .mode{background:#e2f4ef;padding:14px;border-radius:8px;color:var(--green)}
 label input[type=color]{height:41px;padding:4px}
 [role=alert]{color:#932f2f}
+.start {
+  min-height:100dvh;
+  max-width:640px;
+  margin:auto;
+  padding:18px clamp(16px,5vw,36px) calc(36px + env(safe-area-inset-bottom));
+  background:linear-gradient(165deg,#fff 15%,#f0f5f2 70%);
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .brand{font-size:25px;gap:8px}
+  .top button,.example{border:0;background:transparent;color:var(--green);min-height:44px}
+  h1{font: bold clamp(30px,8vw,42px)/1.12 Georgia,serif;color:var(--ink);letter-spacing:-.04em;margin:28px 0 6px}
+  p{margin:0 0 20px}
+  .gallery{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .gallery button{padding:10px 10px 8px;white-space:normal;border-radius:14px;font-size:13px}
+  .gallery button[aria-pressed=true]{box-shadow:0 0 0 1px var(--green)}
+  .thumbnail{overflow:hidden;height:clamp(96px,16dvh,180px);margin-bottom:8px;border:1px solid #e1e6e3;background:white;text-align:left;font-weight:400}
+  cv-paper{width:100%;max-width:none;transform-origin:top left;pointer-events:none}
+  label{margin:18px 0 12px;font-size:15px}
+  select,.primary{width:100%;height:50px;font-size:16px;border-radius:12px}
+  .primary span{float:right}
+  .example{display:block;margin:6px auto}
+}
+@media screen and (max-width:800px){
+ .studio label input:not([type=checkbox],[type=range],[type=color]),textarea,.bar .title,select{font-size:16px}
+ .studio input:not([type=checkbox]),.studio select,button{min-height:44px}
+ .colors button{min-height:33px}
+ aside{padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ nav{top:58px}
+ .bar .title{flex-basis:60%}
+}
+a.brand{color:var(--ink)}

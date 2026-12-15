@@ -1,6 +1,31 @@
 <div class="studio" [class.view]="preview" (input)="edited()" (change)="edited()">
+  @if(welcome){
+    <section class="start">
+      <div class="top">
+        <div class="brand"><span>R</span> Ritratto</div>
+        <button (click)="drafts()">Le mie bozze</button>
+      </div>
+      <h1>Scegli il tuo stile</h1>
+      <p>Puoi cambiare modello in qualsiasi momento.</p>
+      <div class="gallery">
+        @for(layout of layouts;track layout){
+          <button [attr.aria-pressed]="selected===$index" (click)="selected=$index">
+            <div class="thumbnail" aria-hidden="true" inert>
+              <cv-paper [cv]="samples[$index]"/>
+            </div>
+            {{layout}}
+          </button>
+        }
+      </div>
+      <label>Da dove parti?
+        <select [(ngModel)]="profile">@for(p of profiles;track p){<option>{{p}}</option>}</select>
+      </label>
+      <button class="primary" (click)="begin()">Crea il mio CV <span>→</span></button>
+      <button class="example" (click)="open(samples[selected])">Esplora il CV di esempio</button>
+    </section>
+  } @else {
   <header class="bar">
-    <div class="brand"><span>R</span> Ritratto</div>
+    <a class="brand" href="./?studio=1" aria-label="Ritratto · Inizio"><span>R</span> Ritratto</a>
     <input class="title" aria-label="Titolo della bozza" [(ngModel)]="cv.title" placeholder="Titolo della bozza">
     <small>{{dirty?'Da salvare':'In memoria'}}</small>
     <button aria-label="Annulla" title="Annulla" [disabled]="!previous.length" (click)="restore(previous,next)">↶</button>
@@ -143,5 +168,6 @@
       <cv-paper [cv]="cv"/>
     </div>
   </main>
+  }
   @if(message){<div role="status">{{message}}</div>}
 </div>
