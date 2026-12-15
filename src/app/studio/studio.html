@@ -1,0 +1,147 @@
+<div class="studio" [class.view]="preview" (input)="edited()" (change)="edited()">
+  <header class="bar">
+    <div class="brand"><span>R</span> Ritratto</div>
+    <input class="title" aria-label="Titolo della bozza" [(ngModel)]="cv.title" placeholder="Titolo della bozza">
+    <small>{{dirty?'Da salvare':'In memoria'}}</small>
+    <button aria-label="Annulla" title="Annulla" [disabled]="!previous.length" (click)="restore(previous,next)">↶</button>
+    <button aria-label="Ripeti" title="Ripeti" [disabled]="!next.length" (click)="restore(next,previous)">↷</button>
+    <button (click)="save()">Salva</button>
+    <button class="primary" (click)="print()">Stampa / PDF</button>
+  </header>
+  <div class="mobile"><button (click)="togglePreview()">{{preview?'← Torna alle modifiche':'Vedi anteprima →'}}</button></div>
+  <main>
+    <aside>
+      <nav>@for(t of tabs;track t){<button [attr.aria-pressed]="tab===$index" (click)="tab=$index">{{t}}</button>}</nav>
+      @if(tab===0){
+        <div class="row lead"><select aria-label="Profilo iniziale" [(ngModel)]="profile">
+          @for(p of profiles;track p){<option>{{p}}</option>}
+        </select><button class="dark" (click)="start()">＋ Nuovo CV</button></div>
+        <details open>
+          <summary>Profilo personale</summary>
+          <div class="grid">
+            @for(f of fields;track f[0]){<label>{{f[1]}}<input [(ngModel)]="cv[f[0]]"></label>}
+          </div>
+          <label>Presentazione · {{cv.summary.length}} caratteri<textarea rows="4" [(ngModel)]="cv.summary"></textarea></label>
+          <div class="row">
+            <button (click)="photo.click()">{{cv.photo?'Cambia foto':'＋ Foto'}}</button>
+            <input hidden #photo type="file" accept="image/png,image/jpeg,image/webp" (change)="load(photo,true)">
+            @if(cv.photo){<button (click)="cv.photo='';changed()">Rimuovi foto</button>}
+            <label><input type="checkbox" [(ngModel)]="cv.showContacts"> Recapiti visibili</label>
+          </div>
+        </details>
+        @for(s of cv.sections;track s;let n=$index){
+          <details>
+            <summary>{{s.name||'Sezione'}} <small>{{s.hidden?'Nascosta':s.items.length}}</small></summary>
+            <div class="row">
+              <input aria-label="Titolo sezione" [(ngModel)]="s.name">
+              <button aria-label="Sposta sezione su" [disabled]="$first" (click)="shift(cv.sections,n,-1)">↑</button>
+              <button aria-label="Sposta sezione giù" [disabled]="$last" (click)="shift(cv.sections,n,1)">↓</button>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" [(ngModel)]="s.hidden"> Nascondi</label>
+              <label><input type="checkbox" [(ngModel)]="s.compact"> In linea</label>
+              <button class="remove" (click)="remove(cv.sections,n)">Elimina sezione</button>
+            </div>
+            @for(i of s.items;track i;let j=$index){
+              <fieldset><legend>Voce {{j+1}}</legend>
+                <label>Titolo o competenza<input [(ngModel)]="i.title"></label>
+                <div class="grid">
+                  <label>Ente o livello<input [(ngModel)]="i.org"></label>
+                  <label>Periodo<input placeholder="2023 – oggi" [(ngModel)]="i.dates"></label>
+                </div>
+                @if(!s.compact||i.description){<label>Attività e risultati<textarea rows="3" [(ngModel)]="i.description"></textarea></label>}
+                <div class="row">
+                  <button aria-label="Sposta voce su" [disabled]="$first" (click)="shift(s.items,j,-1)">↑</button>
+                  <button aria-label="Sposta voce giù" [disabled]="$last" (click)="shift(s.items,j,1)">↓</button>
+                  @if(i.description){<button (click)="bullets(i)">• Elenco</button>}
+                  <button class="remove" (click)="remove(s.items,j)">Elimina voce</button>
+                </div>
+              </fieldset>
+            }
+            <button (click)="append(s)">＋ Aggiungi voce</button>
+          </details>
+        }
+        <div class="row"><select aria-label="Tipo di sezione" [(ngModel)]="kind">
+          @for(k of labels;track k){<option>{{k}}</option>}<option>Personalizzata</option>
+        </select><button (click)="add()">＋ Sezione</button></div>
+      }
+      @if(tab===1){
+        <label class="mode"><input type="checkbox" [(ngModel)]="cv.ats"> Modalità ATS · testo a colonna singola</label>
+        @if(cv.ats){
+          <p>Formato lineare, senza foto, grafica o colonne. Disattiva questa modalità per ripristinare il tuo design.</p>
+          <button (click)="word()">Scarica Word (.docx)</button>
+        } @else {
+        <h2>Impaginazione</h2>
+        <div class="grid presets">
+          @for(l of layouts;track l){
+            <button [attr.aria-pressed]="cv.layout===l" (click)="cv.layout=l;changed()">
+              <span [style.color]="cv.accent" [attr.data-id]="$index">Aa<i></i><i></i><i></i></span>{{l}}
+            </button>
+          }
+        </div>
+        <h2>Colore dei titoli</h2>
+        <div class="row colors">
+          @for(c of palette;track c){<button [style.background]="c" [attr.aria-label]="'Colore '+c" (click)="cv.accent=c;changed()">{{cv.accent===c?'✓':''}}</button>}
+          <input type="color" aria-label="Colore personalizzato" [(ngModel)]="cv.accent">
+        </div>
+        @if(lowContrast){<p role="alert">Contrasto debole sul bianco. Scegli un colore più scuro.</p>}
+        <div class="grid">
+          <label>Forma decorativa<select [(ngModel)]="cv.shape">@for(f of shapes;track f){<option>{{f}}</option>}</select></label>
+          <label>Secondo colore<input type="color" [(ngModel)]="cv.secondary"></label>
+        </div>
+        <label><input type="checkbox" [(ngModel)]="cv.ruled"> Separatori tra sezioni</label>
+        <label>Carattere<select [(ngModel)]="cv.font">@for(f of fonts;track f){<option>{{f}}</option>}</select></label>
+        }
+        <label>Dimensione · {{cv.size}} pt<input type="range" min="9" max="15" [(ngModel)]="cv.size"></label>
+        <label>Spazio tra sezioni · {{cv.spacing}} pt<input type="range" min="6" max="28" [(ngModel)]="cv.spacing"></label>
+        <label><input type="checkbox" [(ngModel)]="cv.en"> Titoli standard in inglese</label>
+        @if(cv.photo && !cv.ats){
+          <label><input type="checkbox" [(ngModel)]="cv.showPhoto"> Mostra foto</label>
+          <label><input type="checkbox" [(ngModel)]="cv.round"> Foto circolare</label>
+        }
+      }
+      @if(tab===2){
+        <h2>Le mie versioni</h2>
+        <p>Salva conserva il CV in questo browser. Cambia il titolo per creare una variante. Su dispositivi condivisi usa una bozza privata su file.</p>
+        <div class="row"><button (click)="duplicate()">Duplica CV</button><button (click)="demo()">Apri esempio</button></div>
+        @for(d of archive;track d){
+          <div class="row record"><button (click)="open(d)">{{d.title||'Senza titolo'}}</button><button class="remove" (click)="forget($index)">Elimina</button></div>
+        }@empty{<p>Nessun CV salvato qui.</p>}
+        <h2>Trasferisci una bozza</h2>
+        <p>Il JSON contiene anche i dati nascosti e la foto, in chiaro. Puoi importare le vecchie bozze con il nuovo stile.</p>
+        <div class="row">
+          <button (click)="download(true)">Scarica JSON</button>
+          <button (click)="file.click()">Apri JSON</button>
+          <input hidden #file type="file" accept=".json" (change)="load(file)">
+        </div>
+        <h2>Invia la candidatura</h2>
+        <p>Per un PDF con testo selezionabile scegli “Salva come PDF” nella finestra di stampa, formato A4 senza intestazioni e piè di pagina.</p>
+        <p>Word e TXT usano sempre il formato lineare senza foto o decorazioni.</p>
+        <div class="row"><button (click)="word()">Scarica Word (.docx)</button>
+        <button (click)="download(false)">Testo (.txt)</button></div>
+        <p><a href="?classic">Apri l’editor classico con i modelli precedenti ↗</a></p>
+      }
+      @if(tab===3){
+        <h2>Adatta il CV all’annuncio</h2>
+        <p>Indica le competenze richieste, separate da virgole o su righe diverse. Il confronto cerca parole nel testo visibile e non valuta la tua preparazione.</p>
+        <label>Requisiti dell’annuncio<textarea rows="4" placeholder="Figma, inglese, gestione progetti" [(ngModel)]="terms"></textarea></label>
+        <p>Solo per questa sessione. I requisiti non entrano nella bozza o nel PDF.</p>
+        @for(m of matches; track m.term){
+          <div class="match"><strong>{{m.found?'✓ Presente':'Da verificare'}}</strong> {{m.term}}</div>
+        }
+        @if(matches.length){
+          <p>Se una competenza manca ma la possiedi, descrivi un risultato concreto. Sposta in alto le esperienze più pertinenti.</p>
+          <button (click)="duplicate()">Crea una variante locale</button>
+        }
+      }
+      <details class="tips" [open]="tab===3"><summary>Controllo CV · {{tips.length}}</summary>
+        @for(t of tips;track t){<p>{{t}}</p>}@empty{<p>Controlli di base superati.</p>}
+      </details>
+    </aside>
+    <div class="desk">
+      <div class="caption"><span>● &nbsp; Anteprima in tempo reale</span> <span>A4 &nbsp; / &nbsp; {{cv.ats?'ATS':cv.layout}}</span></div>
+      <cv-paper [cv]="cv"/>
+    </div>
+  </main>
+  @if(message){<div role="status">{{message}}</div>}
+</div>

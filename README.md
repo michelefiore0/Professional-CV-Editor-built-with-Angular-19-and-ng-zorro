@@ -1,37 +1,41 @@
-# CV Editor
+# Ritratto · CV Editor
 
-Editor in italiano per creare un curriculum da un modello, modificarlo nel browser e scaricarlo in PDF A4. Realizzato con Angular 19, Reactive Forms e NG-ZORRO.
+Editor Angular 19 in italiano. Puoi riordinare i contenuti per ogni candidatura e generare documenti grafici o a colonna singola. Funziona su GitHub Pages senza backend.
 
-## Come usarlo
+[Storie utente e verifiche](STORIES.md)
 
-1. Scegli **Crea un CV** e indica profilo, foto e numero di esperienze.
-2. Apri l’anteprima di un modello e conferma con **Usa questo Template**.
-3. In **Modifica CV** sostituisci i dati di esempio, inclusa la foto. **Salva** applica le modifiche alla sessione. Puoi cambiare modello conservando i dati.
-4. Scarica il PDF per la candidatura e la **bozza JSON** per le modifiche future. Per riaprire la bozza, scegli **Apri bozza** nella schermata iniziale.
+## Per iniziare
 
-Le modifiche in memoria si perdono ricaricando la pagina. La bozza contiene dati personali in chiaro, inclusa l’eventuale foto anche se il modello la nasconde. Conservala in un luogo privato. Il limite è 5 MB e 500 elementi per sezione. Il PDF è generato da immagini con html2canvas e jsPDF, quindi il testo può risultare illeggibile ai sistemi di selezione automatica.
+1. Scegli il profilo e premi **Nuovo CV** per partire senza dati dimostrativi. Ordina le esperienze dalla più recente e descrivi i risultati con esempi verificabili.
+2. In **Design** personalizza il documento. In **Verifica** inserisci i requisiti dell’offerta per cercarli nel testo. Il confronto è letterale e non attribuisce punteggi.
+3. Cambia il titolo in alto e premi **Salva**. Le versioni sono disponibili in **Archivio** nello stesso browser. Scarica periodicamente il JSON per una copia indipendente.
+4. Per il PDF scegli **Stampa / PDF**, poi salva come PDF in A4, senza intestazioni o piè di pagina. Controlla le interruzioni nella finestra di stampa. Per Word o TXT usa **Archivio**.
 
-## Sviluppo locale
+## Candidature tramite portali
 
-Usa Node.js 22 e npm.
+Rispetta il formato richiesto nell’annuncio. La modalità ATS dispone nome, ruolo, contatti e sezioni in un unico flusso. PDF lineare, DOCX e TXT condividono l’ordine del testo. Nessuna garanzia di riconoscimento o selezione da parte di uno specifico software. Verifica i dati dopo il caricamento.
+
+Riferimenti consultati per le scelte di struttura e leggibilità
+
+- [Greenhouse · problemi di acquisizione dei CV](https://support.greenhouse.io/hc/en-us/articles/200989175-Unsuccessful-resume-parse)
+- [Europass · personalizzazione e cronologia inversa](https://europass.europa.eu/en/create-europass-cv)
+- [Harvard · modello con risultati per punti](https://careerservices.fas.harvard.edu/resources/bullet-point-resume-template/)
+
+## Privacy e compatibilità
+
+Nessun account o sincronizzazione. Salvataggio locale esplicito, soggetto a quota e cancellazione dei dati del browser. Archivio e JSON includono anche foto e sezioni nascoste in chiaro. Evita il salvataggio locale su computer condivisi. Limite di importazione 5 MB, 100 sezioni e 500 voci ciascuna.
+
+Le bozze v1 sono convertite nel nuovo formato, con un nuovo layout. Per i modelli originali apri **Archivio → Editor classico** oppure aggiungi `?classic` all’indirizzo. La versione classica usa anche risorse esterne e genera PDF rasterizzati.
+
+## Sviluppo
+
+Usa Node 22, npm e Chrome o Chromium per Karma.
 
 ```sh
-git clone https://github.com/michelefiore0/Professional-CV-Editor-built-with-Angular-19-and-ng-zorro.git cv-editor
-cd cv-editor
 npm ci
 npm start
-```
-
-Apri http://localhost:4200. Per eseguire i test serve Chrome o Chromium (imposta CHROME_BIN se necessario).
-
-```sh
 npm test -- --watch=false --browsers=ChromeHeadless
 npm run build
 ```
 
-## Struttura
-
-- `src/app/models/cv-file.ts` gestisce la versione del file, la validazione e i campi derivati.
-- `src/app/components/cv-editor` contiene il form in cinque passaggi.
-- `src/app/components/cv-templates` contiene i layout. Il catalogo e i dati di esempio sono in `src/app/services/cv-template.service.ts`.
-- `src/app/services/pdf-export.service.ts` prepara il documento A4.
+La nuova app si trova in `src/app/studio`. Il modello e la migrazione sono in `resume.ts`, la stampa in `paper.component.ts` e la generazione Open XML in `word.ts`. L’editor classico viene caricato separatamente da `src/classic.ts`. Il workflow su master configura il percorso base di GitHub Pages.
