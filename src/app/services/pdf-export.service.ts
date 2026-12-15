@@ -1,6 +1,4 @@
 import { Injectable } from '@angular/core';
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
 
 @Injectable({
   providedIn: 'root'
@@ -11,6 +9,10 @@ export class PdfExportService {
     let iframe: HTMLIFrameElement | null = null;
     
     try {
+      const [{ default: html2canvas }, { default: jsPDF }] = await Promise.all([
+        import('html2canvas'),
+        import('jspdf')
+      ]);
       const originalElement = document.getElementById(elementId);
       if (!originalElement) {
         throw new Error('Elemento non trovato');

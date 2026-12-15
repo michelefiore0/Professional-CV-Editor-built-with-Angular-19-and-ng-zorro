@@ -30,7 +30,7 @@ export class AutocompleteService {
 
   // Lista università italiane
   searchUniversities(query: string): Observable<string[]> {
-    return this.http.get<string[]>('/assets/data/italian-universities.json')
+    return this.http.get<string[]>('assets/data/italian-universities.json')
       .pipe(
         map(universities => {
           if (!query) {

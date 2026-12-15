@@ -1,3 +1,4 @@
+import { applyEdits } from '../../models/cv-file';
 import { Component, Input, Output, EventEmitter, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, FormArray, ReactiveFormsModule, Validators } from '@angular/forms';
@@ -324,10 +325,12 @@ export class CVEditorComponent implements OnInit {
       description: ''
     };
     this.experienceArray.push(this.createExperienceGroup(newExp));
+    this.cvForm.markAsDirty();
   }
 
   removeExperience(index: number) {
     this.experienceArray.removeAt(index);
+    this.cvForm.markAsDirty();
   }
 
   addEducation() {
@@ -339,18 +342,22 @@ export class CVEditorComponent implements OnInit {
       endDate: ''
     };
     this.educationArray.push(this.createEducationGroup(newEdu));
+    this.cvForm.markAsDirty();
   }
 
   removeEducation(index: number) {
     this.educationArray.removeAt(index);
+    this.cvForm.markAsDirty();
   }
 
   addSkill() {
     this.skillsArray.push(this.fb.control('', [Validators.required]));
+    this.cvForm.markAsDirty();
   }
 
   removeSkill(index: number) {
     this.skillsArray.removeAt(index);
+    this.cvForm.markAsDirty();
   }
 
   addLanguage() {
@@ -359,10 +366,12 @@ export class CVEditorComponent implements OnInit {
       level: ''
     };
     this.languagesArray.push(this.createLanguageGroup(newLang));
+    this.cvForm.markAsDirty();
   }
 
   removeLanguage(index: number) {
     this.languagesArray.removeAt(index);
+    this.cvForm.markAsDirty();
   }
 
   nextStep() {
@@ -400,14 +409,15 @@ export class CVEditorComponent implements OnInit {
   onSave() {
     if (this.cvForm.valid) {
       const formValue = this.cvForm.value;
-      this.dataChanged.emit(formValue);
-      this.message.success('CV salvato con successo!');
+      this.dataChanged.emit(applyEdits(this.cvData, formValue));
+      this.message.success('Modifiche applicate. Scarica la bozza per conservarle.');
     } else {
       this.message.error('Completa tutti i campi obbligatori');
     }
   }
 
   onBack() {
+    if ((this.cvForm.dirty || this.cvForm.value.personalInfo.photo !== (this.cvData.personalInfo.photo || '')) && !confirm('Scartare le modifiche?')) return;
     this.backToPreview.emit();
   }
 }
