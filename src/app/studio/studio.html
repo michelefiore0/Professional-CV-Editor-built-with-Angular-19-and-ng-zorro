@@ -1,4 +1,21 @@
 <div class="studio" [class.view]="preview" (input)="edited()" (change)="edited()">
+  <dialog #demoDialog aria-labelledby="demo-heading">
+    <div class="demo-tools">
+      <div class="row">
+        <h2 id="demo-heading">CV sviluppatore · Demo</h2>
+        <button aria-label="Chiudi anteprima" (click)="demoDialog.close()">×</button>
+      </div>
+      <div class="variants" aria-label="Modelli del CV">
+        @for(style of demoLayouts;track style){
+          <button [attr.aria-pressed]="demoIndex===$index" (click)="chooseDeveloper($index)">{{style}}</button>
+        }
+      </div>
+    </div>
+    <cv-paper [cv]="developer"/>
+    <div class="demo-action">
+      <button class="primary" (click)="useDeveloper(demoDialog)">Usa questa copia nell’editor</button>
+    </div>
+  </dialog>
   @if(welcome){
     <section class="start">
       <div class="top">
@@ -21,6 +38,7 @@
         <select [(ngModel)]="profile">@for(p of profiles;track p){<option>{{p}}</option>}</select>
       </label>
       <button class="primary" (click)="begin()">Crea il mio CV <span>→</span></button>
+      <button class="developer" (click)="showDeveloper(demoDialog)">Prova il CV di Michele Fiore <span>→</span></button>
       <button class="example" (click)="open(samples[selected])">Esplora il CV di esempio</button>
     </section>
   } @else {
@@ -41,6 +59,7 @@
         <div class="row lead"><select aria-label="Profilo iniziale" [(ngModel)]="profile">
           @for(p of profiles;track p){<option>{{p}}</option>}
         </select><button class="dark" (click)="start()">＋ Nuovo CV</button></div>
+        <button class="developer" (click)="showDeveloper(demoDialog)">Prova il CV di Michele Fiore <span>→</span></button>
         <details open>
           <summary>Profilo personale</summary>
           <div class="grid">
