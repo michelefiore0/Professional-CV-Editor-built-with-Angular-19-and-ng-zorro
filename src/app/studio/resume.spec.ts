@@ -70,3 +70,21 @@ describe('ATS',()=>{
     expect(xml.documentElement.textContent).not.toContain(cv.email);
   });
 });
+
+import { developerSample } from './developer';
+import { layouts } from './resume';
+
+describe('Developer demo', () => {
+  it('keeps the same content across layouts and ATS', () => {
+    const source = plain(developerSample());
+    [...layouts,'ATS'].forEach((name,index) => {
+      const cv = parse(JSON.stringify(developerSample(index)));
+      expect(cv.ats ? 'ATS' : cv.layout).toBe(name);
+      expect(plain(cv)).toBe(source);
+    });
+  });
+  it('keeps edits separate from the next copy', () => {
+    developerSample().sections[0].items.pop();
+    expect(developerSample().sections[0].items.length).toBe(2);
+  });
+});

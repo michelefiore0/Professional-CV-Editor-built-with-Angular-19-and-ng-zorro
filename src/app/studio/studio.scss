@@ -112,3 +112,28 @@ label input[type=color]{height:41px;padding:4px}
  .bar .title{flex-basis:60%}
 }
 a.brand{color:var(--ink)}
+.developer {
+  width:100%;margin:8px 0;padding:12px;
+  color:var(--green);background:#edf7f3;border:1px solid #b8dacf;
+  white-space:normal;
+  span{float:right}
+}
+dialog {
+  margin:auto;border:0;border-radius:16px;background:#e9eeed;color:var(--ink);
+  padding:0;width:min(820px,96vw);max-width:96vw;max-height:94dvh;
+  overscroll-behavior:contain;
+  &::backdrop{background:#10292acc}
+  cv-paper{margin:12px auto;width:96%}
+}
+.demo-tools,.demo-action{background:white;position:sticky;z-index:1;padding:12px}
+.demo-tools{
+  top:0;
+  .row{justify-content:space-between;margin:0 0 8px}
+  h2{margin:0}
+  .row button{font-size:22px;line-height:1;padding:5px;width:44px}
+}
+.variants{
+  display:flex;flex-wrap:wrap;gap:4px;
+  button{font-size:13px;padding:8px 6px;flex:auto}
+}
+.demo-action{bottom:0;text-align:center;padding-bottom:max(12px,env(safe-area-inset-bottom))}

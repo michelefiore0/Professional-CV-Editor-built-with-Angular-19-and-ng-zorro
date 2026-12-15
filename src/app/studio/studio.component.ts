@@ -1,3 +1,4 @@
+import { developerSample } from './developer';
 import { Component, HostListener } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { contrast, shapes, compare, create, entry, example, fonts, labels, layouts, move, palette, parse, plain, Resume, section, Section, visible } from './resume';
@@ -11,6 +12,21 @@ import { maxBytes } from '../models/cv-file';
 export class StudioComponent {
   welcome=window.matchMedia('(max-width: 800px)').matches;
   selected=0;
+  developer = developerSample();
+  demoLayouts = [...layouts, "ATS"];
+  demoIndex = 0;
+  chooseDeveloper(index: number) {
+    this.demoIndex = index;
+    this.developer = developerSample(index);
+  }
+  showDeveloper(dialog: HTMLDialogElement) {
+    this.chooseDeveloper(this.welcome ? this.selected : this.cv.ats ? layouts.length : layouts.indexOf(this.cv.layout));
+    dialog.showModal();
+    dialog.scrollTop = 0;
+  }
+  useDeveloper(dialog: HTMLDialogElement) {
+    if (this.open(this.developer)) dialog.close();
+  }
   samples=layouts.map((layout,index)=>({...example(),layout,accent:palette[index],font:fonts[index]}));
   cv=example();
   begin(){
@@ -89,7 +105,7 @@ export class StudioComponent {
     if(value){to.push(this.snapshot);this.snapshot=value;this.cv=parse(value);}
   }
   open(cv:Resume,imported=false){
-    if(this.dirty && !confirm('Sostituire il documento? Le modifiche non salvate andranno perse.')) return;
+    if(this.dirty && !confirm('Sostituire il documento? Le modifiche non salvate andranno perse.')) return false;
     this.welcome=false;
     this.terms='';
     this.cv=structuredClone(cv);
@@ -98,6 +114,7 @@ export class StudioComponent {
     this.previous=[];this.next=[];
     this.preview=false;this.tab=0;
     window.scrollTo(0,0);
+    return true;
   }
   togglePreview(){this.preview=!this.preview;window.scrollTo(0,0);}
   start(){this.open(create(this.profile));}
