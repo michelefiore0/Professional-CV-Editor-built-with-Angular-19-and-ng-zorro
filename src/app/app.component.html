@@ -1,13 +1,13 @@
 <nz-layout class="layout">
   <nz-header class="app-header">
     <div class="header-content">
-      <a href="./" style="color:white">Nuovo editor</a>
+      <a class="studio-link" href="./?studio=1">← Ritratto</a>
       <div class="logo">
         <span nz-icon nzType="file-text" nzTheme="outline"></span>
         <span class="logo-text">CV Editor</span>
       </div>
       <button *ngIf="showWizard || showTemplateSelector || selectedTemplate" nz-button
-              [disabled]="exporting" (click)="home()">Torna all’inizio</button>
+              [disabled]="exporting" (click)="home()">Inizio</button>
     </div>
   </nz-header>
   <nz-content class="cv-editor-container">
