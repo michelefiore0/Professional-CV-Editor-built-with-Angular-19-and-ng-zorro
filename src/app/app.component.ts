@@ -1,10 +1,10 @@
+import { firstValueFrom } from 'rxjs';
+import { encodeCV, decodeCV, maxBytes } from './models/cv-file';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { NzLayoutModule } from 'ng-zorro-antd/layout';
-import { NzMenuModule } from 'ng-zorro-antd/menu';
 import { NzIconModule } from 'ng-zorro-antd/icon';
 import { NzButtonModule } from 'ng-zorro-antd/button';
-import { NzCardModule } from 'ng-zorro-antd/card';
 import { NzMessageModule } from 'ng-zorro-antd/message';
 import { TemplateSelectorComponent } from './components/template-selector/template-selector.component';
 import { CVWizardComponent } from './components/cv-wizard/cv-wizard.component';
@@ -29,10 +29,8 @@ import { NzMessageService } from 'ng-zorro-antd/message';
   imports: [
     CommonModule,
     NzLayoutModule,
-    NzMenuModule,
     NzIconModule,
     NzButtonModule,
-    NzCardModule,
     NzMessageModule,
     CVWizardComponent,
     TemplateSelectorComponent,
@@ -63,7 +61,8 @@ export class AppComponent {
   cvData: CVData | null = null;
   showEditor = false;
   userPreferences: any = null;
-  menuVisible = false;
+  exporting = false;
+  opening = false;
 
   constructor(
     private templateService: CVTemplateService,
@@ -85,6 +84,10 @@ export class AppComponent {
     this.selectedTemplate = template;
     this.showTemplateSelector = false;
     
+    if (this.cvData) {
+      this.cvData.userType = this.userPreferences.userType;
+      return;
+    }
     const userType = this.userPreferences?.userType || 'professional';
     this.templateService.getSampleData(userType).subscribe(data => {
       this.cvData = data;
@@ -93,7 +96,7 @@ export class AppComponent {
 
   backToTemplates() {
     this.selectedTemplate = null;
-    this.cvData = null;
+
     this.showTemplateSelector = true;
     this.showEditor = false;
   }
@@ -116,28 +119,74 @@ export class AppComponent {
     this.showEditor = false;
   }
 
-  async downloadPDF() {
+  home() {
+    if (this.cvData && !confirm('Chiudere il CV? Le modifiche non scaricate andranno perse.')) return;
+    this.showWizard = this.showTemplateSelector = this.showEditor = false;
+    this.selectedTemplate = this.cvData = this.userPreferences = null;
+  }
+
+  saveDraft() {
     if (!this.cvData || !this.selectedTemplate) return;
-    
+    const source = encodeCV(this.selectedTemplate.id, this.cvData);
+    const blob = new Blob([source], { type: 'application/json' });
+    if (blob.size > maxBytes) {
+      this.message.error('La bozza supera 5 MB. Riduci la foto o il testo.');
+      return;
+    }
     try {
-      // Show loading message
-      const loadingMsg = this.message.loading('Preparazione PDF in corso...', { nzDuration: 0 });
-      
-      // Simulate progress steps
-      setTimeout(() => {
-        this.message.remove(loadingMsg.messageId);
-        this.message.loading('Generazione documento...', { nzDuration: 0 });
-      }, 500);
-      
-      const fileName = `CV_${this.cvData.personalInfo.name.replace(/\s+/g, '_')}`;
-      await this.pdfExportService.exportToPdf('cv-template', fileName);
-      
-      this.message.remove();
-      this.message.success('✓ PDF scaricato con successo!', { nzDuration: 3000 });
-    } catch (error) {
-      this.message.remove();
-      this.message.error('✗ Errore durante il download del PDF');
-      console.error(error);
+      decodeCV(source);
+    } catch {
+      this.message.error('Controlla i dati e il limite di 500 voci per sezione.');
+      return;
+    }
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = 'curriculum.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  }
+
+  async openDraft(input: HTMLInputElement) {
+    const file = input.files?.[0];
+    input.value = '';
+    if (!file || this.opening) return;
+    if (file.size > maxBytes) {
+      this.message.error('Il limite per la bozza è 5 MB.');
+      return;
+    }
+    this.opening = true;
+    try {
+      const { templateId, data } = decodeCV(await file.text());
+      const template = await firstValueFrom(this.templateService.getTemplateById(templateId));
+      if (!template || template.disabled) {
+        this.message.error('Il modello della bozza non è disponibile.');
+        return;
+      }
+      const count = data.experience.length;
+      this.userPreferences = {
+        userType: data.userType, hasPhoto: template.hasPhoto,
+        experienceCount: count === 0 ? '0' : count > 3 ? '4+' : '1-3'
+      };
+      this.selectedTemplate = template;
+      this.cvData = data;
+    } catch {
+      this.message.error('File non valido. Seleziona una bozza JSON di CV Editor.');
+    } finally {
+      this.opening = false;
+    }
+  }
+
+  async downloadPDF() {
+    if (!this.cvData || !this.selectedTemplate || this.exporting) return;
+    this.exporting = true;
+    try {
+      const name = this.cvData.personalInfo.name.trim().replace(/\s+/g, '_');
+      await this.pdfExportService.exportToPdf('cv-template', 'CV_' + name);
+      this.message.success('PDF generato');
+    } catch {
+      this.message.error('Errore durante il download del PDF');
+    } finally {
+      this.exporting = false;
     }
   }
 }

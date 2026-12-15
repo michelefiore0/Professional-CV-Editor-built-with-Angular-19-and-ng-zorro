@@ -1,3 +1,4 @@
+import { samplePhoto } from '../models/cv-file';
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { CVTemplate, CVData, CVPreferences } from '../models/cv-template.model';
@@ -100,7 +101,7 @@ export class CVTemplateService {
       location: 'Milano, Italia',
       city: 'Milano',
       summary: 'Sviluppatore appassionato con 5 anni di esperienza in tecnologie web moderne.',
-      photo: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face'
+      photo: samplePhoto
     },
     experience: [
       {

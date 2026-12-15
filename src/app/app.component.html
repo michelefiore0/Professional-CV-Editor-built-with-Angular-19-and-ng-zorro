@@ -5,32 +5,31 @@
         <span nz-icon nzType="file-text" nzTheme="outline"></span>
         <span class="logo-text">CV Editor</span>
       </div>
-      <button nz-button nzType="text" class="menu-toggle" (click)="menuVisible = !menuVisible">
-        <span nz-icon [nzType]="menuVisible ? 'close' : 'menu'"></span>
-      </button>
-    </div>
-    <div class="mobile-menu" [class.visible]="menuVisible">
-      <button nz-button nzBlock (click)="menuVisible = false">
-        <span nz-icon nzType="file-text"></span> Nuovo CV
-      </button>
-      <button nz-button nzBlock (click)="menuVisible = false">
-        <span nz-icon nzType="folder-open"></span> Carica CV
-      </button>
-      <button nz-button nzBlock (click)="menuVisible = false">
-        <span nz-icon nzType="download"></span> Esporta
-      </button>
+      <button *ngIf="showWizard || showTemplateSelector || selectedTemplate" nz-button
+              [disabled]="exporting" (click)="home()">Torna all’inizio</button>
     </div>
   </nz-header>
-  
   <nz-content class="cv-editor-container">
-    <nz-card nzTitle="Benvenuto nel tuo CV Editor" class="welcome-card" *ngIf="!showWizard && !showTemplateSelector && !selectedTemplate">
-      <p>Inizia a creare il tuo curriculum vitae personalizzato!</p>
-      <button nz-button nzType="primary" nzSize="large" (click)="createNewCV()">
-        <span nz-icon nzType="plus"></span>
-        Crea Nuovo CV
-      </button>
-    </nz-card>
-    
+    <section class="intro" *ngIf="!showWizard && !showTemplateSelector && !selectedTemplate">
+      <div>
+        <strong>CURRICULUM VITAE</strong>
+        <h1>Il tuo percorso,<br>in un CV.</h1>
+        <p>Scegli un modello, personalizza i contenuti e scarica il PDF pronto da inviare.</p>
+        <div class="choices">
+          <button nz-button nzType="primary" nzSize="large" [disabled]="opening" (click)="createNewCV()">Crea un CV</button>
+          <button nz-button nzSize="large" [nzLoading]="opening" (click)="upload.click()">Apri bozza</button>
+          <input hidden #upload type="file" accept=".json,application/json" (change)="openDraft(upload)">
+        </div>
+        <small>Per riprendere il lavoro, scarica la bozza JSON dall’anteprima. Nessun salvataggio automatico.</small>
+      </div>
+      <div class="paper" aria-hidden="true">
+        <b>Giulia Conti</b>Product designer
+        <h3>Profilo</h3><i></i><i></i>
+        <h3>Esperienza</h3><i></i><i></i><i></i>
+        <h3>Formazione</h3><i></i>
+      </div>
+    </section>
+
     <app-cv-wizard
       *ngIf="showWizard"
       (preferencesSelected)="onPreferencesSelected($event)">
@@ -45,30 +44,31 @@
     
     <div *ngIf="selectedTemplate && cvData && !showEditor" class="cv-preview">
       <div class="cv-actions">
-        <button nz-button (click)="backToTemplates()">
+        <button nz-button [disabled]="exporting" (click)="backToTemplates()">
           <span nz-icon nzType="arrow-left"></span>
           Cambia Template
         </button>
-        <button nz-button nzType="primary" (click)="editCV()">
+        <button nz-button nzType="primary" [disabled]="exporting" (click)="editCV()">
           <span nz-icon nzType="edit"></span>
           Modifica CV
         </button>
-        <button nz-button nzType="default" (click)="downloadPDF()">
+        <button nz-button (click)="saveDraft()">Scarica bozza JSON</button>
+        <button nz-button [nzLoading]="exporting" (click)="downloadPDF()">
           <span nz-icon nzType="download"></span>
           Scarica PDF
         </button>
       </div>
       
       <div id="cv-template">
-        <app-modern-template *ngIf="selectedTemplate?.id === 'modern-1'" [cvData]="cvData"></app-modern-template>
-        <app-classic-template *ngIf="selectedTemplate?.id === 'classic-1'" [cvData]="cvData"></app-classic-template>
-        <app-creative-template *ngIf="selectedTemplate?.id === 'creative-1'" [cvData]="cvData"></app-creative-template>
-        <app-minimal-template *ngIf="selectedTemplate?.id === 'minimal-1'" [cvData]="cvData"></app-minimal-template>
-        <app-professional-template *ngIf="selectedTemplate?.id === 'professional-1'" [cvData]="cvData"></app-professional-template>
-        <app-business-clean-template *ngIf="selectedTemplate?.id === 'professional-2'" [cvData]="cvData"></app-business-clean-template>
-        <app-tech-template *ngIf="selectedTemplate?.id === 'tech-1'" [cvData]="cvData"></app-tech-template>
-        <app-executive-template *ngIf="selectedTemplate?.id === 'executive-1'" [cvData]="cvData"></app-executive-template>
-        <app-simple-template *ngIf="selectedTemplate?.id === 'simple-1'" [cvData]="cvData"></app-simple-template>
+        <app-modern-template *ngIf="selectedTemplate.id === 'modern-1'" [cvData]="cvData"></app-modern-template>
+        <app-classic-template *ngIf="selectedTemplate.id === 'classic-1'" [cvData]="cvData"></app-classic-template>
+        <app-creative-template *ngIf="selectedTemplate.id === 'creative-1'" [cvData]="cvData"></app-creative-template>
+        <app-minimal-template *ngIf="selectedTemplate.id === 'minimal-1'" [cvData]="cvData"></app-minimal-template>
+        <app-professional-template *ngIf="selectedTemplate.id === 'professional-1'" [cvData]="cvData"></app-professional-template>
+        <app-business-clean-template *ngIf="selectedTemplate.id === 'professional-2'" [cvData]="cvData"></app-business-clean-template>
+        <app-tech-template *ngIf="selectedTemplate.id === 'tech-1'" [cvData]="cvData"></app-tech-template>
+        <app-executive-template *ngIf="selectedTemplate.id === 'executive-1'" [cvData]="cvData"></app-executive-template>
+        <app-simple-template *ngIf="selectedTemplate.id === 'simple-1'" [cvData]="cvData"></app-simple-template>
       </div>
     </div>
     
@@ -82,6 +82,6 @@
   </nz-content>
   
   <nz-footer class="app-footer">
-    <span>CV Editor ©2024</span>
+    <span>CV Editor</span>
   </nz-footer>
 </nz-layout>

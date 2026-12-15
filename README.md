@@ -1,146 +1,37 @@
-# CV Editor Angular
+# CV Editor
 
-Un editor di curriculum vitae professionale costruito con Angular 19 e ng-zorro.
+Editor in italiano per creare un curriculum da un modello, modificarlo nel browser e scaricarlo in PDF A4. Realizzato con Angular 19, Reactive Forms e NG-ZORRO.
 
-## 🚀 Caratteristiche
+## Come usarlo
 
-- **8 Template diversi** (4 con foto, 4 senza foto)
-- **Editor completo** con form reattivi e validazione
-- **Autocompletamento intelligente** per città, università e competenze
-- **Drag & drop foto** con ridimensionamento automatico ad alta qualità
-- **Export PDF** ottimizzato per stampa A4
-- **Anteprime live** dei template con modal di conferma
-- **Design responsive** per tutti i dispositivi
+1. Scegli **Crea un CV** e indica profilo, foto e numero di esperienze.
+2. Apri l’anteprima di un modello e conferma con **Usa questo Template**.
+3. In **Modifica CV** sostituisci i dati di esempio, inclusa la foto. **Salva** applica le modifiche alla sessione. Puoi cambiare modello conservando i dati.
+4. Scarica il PDF per la candidatura e la **bozza JSON** per le modifiche future. Per riaprire la bozza, scegli **Apri bozza** nella schermata iniziale.
 
-## 🛠️ Tecnologie
+Le modifiche in memoria si perdono ricaricando la pagina. La bozza contiene dati personali in chiaro, inclusa l’eventuale foto anche se il modello la nasconde. Conservala in un luogo privato. Il limite è 5 MB e 500 elementi per sezione. Il PDF è generato da immagini con html2canvas e jsPDF, quindi il testo può risultare illeggibile ai sistemi di selezione automatica.
 
-- **Angular 19** (Standalone Components)
-- **ng-zorro-antd** (UI Components)
-- **TypeScript** (Strict mode)
-- **LESS/SCSS** (Styling)
-- **html2canvas + jsPDF** (Export PDF)
-- **RxJS** (Reactive programming)
+## Sviluppo locale
 
-## 📦 Installazione
+Usa Node.js 22 e npm.
 
-```bash
-# Clona il repository
-git clone https://github.com/TUO_USERNAME/cv-editor-angular.git
-cd cv-editor-angular
-
-# Installa le dipendenze
-npm install
-
-# Avvia l'applicazione
+```sh
+git clone https://github.com/michelefiore0/Professional-CV-Editor-built-with-Angular-19-and-ng-zorro.git cv-editor
+cd cv-editor
+npm ci
 npm start
 ```
 
-L'applicazione sarà disponibile su `http://localhost:4200/`
+Apri http://localhost:4200. Per eseguire i test serve Chrome o Chromium (imposta CHROME_BIN se necessario).
 
-## 🎨 Template Disponibili
-
-### Con Foto
-1. **Moderno Gradient** - Design moderno con gradient blu/viola
-2. **Classico Elegante** - Layout tradizionale a due colonne
-3. **Creativo Colorato** - Design dinamico con animazioni
-4. **Professionale Corporate** - Stile business con header blu
-
-### Senza Foto
-5. **Minimalista Clean** - Essenziale e pulito, solo testo
-6. **Tech Developer** - Stile terminale/codice per sviluppatori
-7. **Executive Premium** - Per posizioni dirigenziali
-8. **Semplice Lineare** - Layout base e lineare
-
-## ✨ Funzionalità Principali
-
-### 📝 Editor Avanzato
-- Form reattivi con validazione in tempo reale
-- Autocompletamento per 110+ città italiane
-- Database completo di università italiane (75+)
-- Lista competenze tecniche predefinite
-- Gestione dinamica di sezioni (aggiungi/rimuovi)
-
-### 📸 Gestione Foto
-- Drag & drop intuitivo
-- Ridimensionamento automatico (400x400px)
-- Compressione intelligente (qualità 92%)
-- Anteprima immediata
-- Supporto JPG, PNG (max 5MB)
-
-### 📄 Export PDF
-- Qualità professionale (scale 2x)
-- Formato A4 ottimizzato
-- Nome file automatico
-- Centratura perfetta
-- Compatibile con tutti i template
-
-### 🔍 Sistema Anteprime
-- Miniature simulate per ogni template
-- Modal di anteprima a schermo intero
-- Conferma prima della selezione
-- Navigazione fluida
-
-## 🏗️ Architettura
-
-```
-src/
-├── app/
-│   ├── components/
-│   │   ├── cv-editor/           # Editor principale
-│   │   ├── cv-templates/        # 8 template diversi
-│   │   ├── template-selector/   # Selezione template
-│   │   └── template-preview/    # Anteprima modal
-│   ├── models/                  # Interfacce TypeScript
-│   ├── services/               # Servizi (template, PDF, foto)
-│   └── assets/
-│       └── data/               # Database università
-```
-
-## 🎯 Best Practices Implementate
-
-- **Standalone Components** (Angular 19)
-- **Reactive Forms** con validazione
-- **Type Safety** completa con TypeScript
-- **Responsive Design** mobile-first
-- **Performance** ottimizzata con OnPush
-- **Accessibility** compliant
-- **Clean Code** con separazione responsabilità
-
-## 🚀 Build e Deploy
-
-```bash
-# Build per produzione
+```sh
+npm test -- --watch=false --browsers=ChromeHeadless
 npm run build
-
-# Deploy su GitHub Pages
-npm install --save-dev angular-cli-ghpages
-ng build --base-href="/cv-editor-angular/"
-npx angular-cli-ghpages --dir=dist/cv-editor-angular
 ```
 
-## 📱 Compatibilità
+## Struttura
 
-- **Browser**: Chrome, Firefox, Safari, Edge (ultime 2 versioni)
-- **Dispositivi**: Desktop, Tablet, Mobile
-- **Stampa**: Ottimizzato per formato A4
-- **Export**: PDF ad alta risoluzione
-
-## 🤝 Contribuire
-
-1. Fork del progetto
-2. Crea un branch per la feature (`git checkout -b feature/AmazingFeature`)
-3. Commit delle modifiche (`git commit -m 'Add some AmazingFeature'`)
-4. Push del branch (`git push origin feature/AmazingFeature`)
-5. Apri una Pull Request
-
-## 📄 Licenza
-
-Questo progetto è sotto licenza MIT. Vedi il file `LICENSE` per i dettagli.
-
-## 👨‍💻 Autore
-
-Creato con ❤️ per semplificare la creazione di CV professionali.
-
----
-
-⭐ Se questo progetto ti è stato utile, lascia una stella su GitHub!
+- `src/app/models/cv-file.ts` gestisce la versione del file, la validazione e i campi derivati.
+- `src/app/components/cv-editor` contiene il form in cinque passaggi.
+- `src/app/components/cv-templates` contiene i layout. Il catalogo e i dati di esempio sono in `src/app/services/cv-template.service.ts`.
+- `src/app/services/pdf-export.service.ts` prepara il documento A4.

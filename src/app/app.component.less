@@ -1,178 +1,71 @@
-// App Component Styles
 .layout {
   min-height: 100vh;
-  display: flex;
-  flex-direction: column;
+  background: #f4f6fb;
 }
-
-// Header
 .app-header {
   position: sticky;
   top: 0;
   z-index: 999;
-  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  padding: 0 24px;
-  height: 60px;
-  line-height: 60px;
-  box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  padding: 0 5%;
+  background: #182440;
 }
-
+.header-content, .logo, .choices {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .header-content {
-  display: flex;
   justify-content: space-between;
-  align-items: center;
+  height: 100%;
   max-width: 1400px;
-  margin: 0 auto;
+  margin: auto;
 }
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: white;
-  font-weight: 700;
-  font-size: 18px;
-  
-  span[nz-icon] {
-    font-size: 24px;
-  }
-}
-
-.menu-toggle {
-  color: white;
-  font-size: 24px;
-  display: none;
-  
-  &:hover {
-    background: rgba(255,255,255,0.1);
-  }
-}
-
-.mobile-menu {
-  display: none;
-  position: absolute;
-  top: 60px;
-  left: 0;
-  right: 0;
-  background: white;
-  padding: 12px;
-  box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-  gap: 8px;
-  flex-direction: column;
-  
-  &.visible {
-    display: flex;
-  }
-  
-  button {
-    height: 44px;
-    justify-content: flex-start;
-  }
-}
-
-.welcome-card {
-  margin: 20px auto;
-  max-width: 600px;
-  text-align: center;
-
-  p {
-    margin-bottom: 20px;
-    font-size: 16px;
-  }
-}
-
+.logo { color: white; font-size: 19px; font-weight: 700; }
 .cv-editor-container {
-  padding: 20px 24px;
-  flex: 1;
-  max-width: 1400px;
-  margin: 0 auto;
   width: 100%;
+  max-width: 1400px;
+  margin: auto;
+  padding: clamp(12px, 2vw, 24px);
 }
-
-.app-footer {
-  text-align: center;
-  padding: 16px;
-  background: #f5f5f5;
-  color: #8c8c8c;
-  font-size: 13px;
+.intro {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr;
+  align-items: center;
+  gap: 9%;
+  max-width: 980px;
+  margin: clamp(36px, 9vh, 108px) auto;
+  padding: 0 4%;
+  color: #475570;
+  strong { color: #5146ba; letter-spacing: .16em; font-size: 12px; }
+  h1 {
+    margin: 18px 0;
+    font-size: clamp(42px, 5vw, 72px);
+    font-weight: 750;
+    letter-spacing: -.05em;
+    line-height: 1.06;
+    color: #182440;
+  }
+  p { font-size: 18px; line-height: 1.6; }
+  small { display: block; font-size: 14px; }
+  .choices { margin: 28px 0 18px; flex-wrap: wrap; }
+  button { border-radius: 8px; height: 48px; padding: 0 22px; }
+  .ant-btn-primary { background: #5146ba; border-color: #5146ba; }
+  .ant-btn-primary:hover { background: #372c99; }
 }
-
-@media (max-width: 768px) {
-  .app-header {
-    padding: 0 16px;
-    height: 56px;
-    line-height: 56px;
-  }
-  
-  .logo {
-    font-size: 16px;
-    
-    .logo-text {
-      display: inline;
-    }
-    
-    span[nz-icon] {
-      font-size: 20px;
-    }
-  }
-  
-  .menu-toggle {
-    display: block;
-  }
-  
-  .mobile-menu {
-    top: 56px;
-  }
-
-  .cv-editor-container {
-    padding: 16px;
-  }
-
-  .welcome-card {
-    margin: 16px;
-
-    p {
-      font-size: 14px;
-    }
-  }
+.paper {
+  background: white;
+  padding: 12%;
+  transform: rotate(5deg);
+  box-shadow: -20px 20px #dce1fa, 0 24px 60px #29326b26;
+  border-top: 12px solid #5146ba;
+  b { display: block; font-size: 26px; color: #182440; }
+  h3 { margin: 24px 0 10px; font-size: 14px; color: #5146ba; }
+  i { display: block; margin: 8px 0; height: 6px; background: #e2e7f2; }
+  i + i { width: 74%; }
 }
-
-@media (max-width: 480px) {
-  .app-header {
-    padding: 0 12px;
-    height: 52px;
-    line-height: 52px;
-  }
-  
-  .logo {
-    font-size: 15px;
-    gap: 8px;
-    
-    span[nz-icon] {
-      font-size: 18px;
-    }
-  }
-  
-  .mobile-menu {
-    top: 52px;
-    padding: 8px;
-  }
-
-  .cv-editor-container {
-    padding: 12px;
-  }
-
-  .welcome-card {
-    margin: 12px;
-
-    p {
-      font-size: 13px;
-      margin-bottom: 16px;
-    }
-
-    button {
-      width: 100%;
-      height: 48px;
-    }
-  }
+.app-footer { text-align: center; padding: 14px; color: #475570; }
+@media (max-width: 720px) {
+  .intro { display: block; }
+  .paper { display: none; }
+  .choices button { flex: 1; }
 }
