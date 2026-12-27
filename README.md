@@ -39,3 +39,14 @@ npm run build
 ```
 
 La nuova app si trova in `src/app/studio`. Il modello e la migrazione sono in `resume.ts`, la stampa in `paper.component.ts` e la generazione Open XML in `word.ts`. L’editor classico viene caricato separatamente da `src/classic.ts`. Il workflow su master configura il percorso base di GitHub Pages.
+
+## Crea da LinkedIn
+
+Scegli **Crea da LinkedIn** nella schermata mobile o in Contenuti. Puoi incollare le sezioni del profilo oppure usare l’esportazione ufficiale di LinkedIn, disponibile in Impostazioni e privacy → Privacy dei dati → Scarica i tuoi dati.
+
+- Seleziona un archivio ZIP (massimo 64 MB) oppure i CSV insieme (massimo 5 MB di dati letti). Per gli archivi grandi estrai prima i CSV.
+- Serve Profile.csv. I file facoltativi sono Positions.csv, Skills.csv, Education.csv, Projects.csv, Languages.csv e Certifications.csv. Il lettore riconosce le intestazioni inglesi. Gli altri file sono ignorati.
+- Per il testo incollato separa gli incarichi con una riga vuota e usa righe distinte per titolo, organizzazione, periodo e descrizione.
+- Controlla l’anteprima e le date, aggiungi il link pubblico se vuoi, scegli il formato ATS e conferma con **Crea CV**. Salva esplicitamente per conservare la copia.
+
+L’importazione avviene nel browser senza collegamento OAuth. Ritratto non legge la sessione LinkedIn, non chiede credenziali e non invia l’archivio a un server. Il solo URL non consente di compilare il CV.

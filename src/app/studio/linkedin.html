@@ -1,0 +1,42 @@
+<dialog #panel aria-labelledby="li-heading" (close)="reset()" (cancel)="busy && $event.preventDefault()">
+  <header><h2 id="li-heading">Crea da LinkedIn</h2>
+    <button [disabled]="busy" aria-label="Chiudi importazione" (click)="close()">×</button>
+  </header>
+  @if(!draft){
+    <p>I dati vengono elaborati sul dispositivo. Nessuna password richiesta.</p>
+    <div class="row">
+      <button [disabled]="busy" [attr.aria-pressed]="!paste" (click)="paste=false;error=''">Archivio</button>
+      <button [disabled]="busy" [attr.aria-pressed]="paste" (click)="paste=true;error=''">Incolla testo</button>
+    </div>
+    @if(!paste){
+      <p>In LinkedIn apri Impostazioni e privacy → Privacy dei dati → Scarica i tuoi dati. Richiedi i dati del profilo.</p>
+      <p>Seleziona lo ZIP oppure più CSV insieme. Serve Profile.csv. Puoi includere Positions, Education, Skills, Languages, Projects e Certifications con le intestazioni originali in inglese.</p>
+      <small>ZIP fino a 64 MB. CSV selezionati fino a 5 MB totali. Messaggi e collegamenti sono esclusi.</small>
+      <input hidden #file type="file" accept=".zip,.csv" multiple (change)="review(file)">
+      <button class="primary" [disabled]="busy" (click)="file.click()">Seleziona ZIP o CSV</button>
+    }@else{
+      <p>Copia le sezioni del profilo. Separa le esperienze con una riga vuota. Per ogni voce usa una riga per titolo, organizzazione, periodo e poi descrizione.</p>
+      @for(field of fields;track field;let i=$index){
+        <label>{{field}}
+          @if(i<2){<input [(ngModel)]="values[i]">}
+          @else{<textarea rows="3" [(ngModel)]="values[i]" [placeholder]="i===5?'Una per riga o separate da virgole':''"></textarea>}
+        </label>
+      }
+      <button class="primary" [disabled]="busy || !values[0].trim()" (click)="review()">Genera anteprima</button>
+    }
+  }@else{
+    <p>Controlla le sezioni riconosciute e le date. Potrai completare i recapiti e modificare ogni voce nell’editor.</p>
+    <label>Nome e cognome<input [(ngModel)]="draft.name"></label>
+    <label>Ruolo desiderato<input [(ngModel)]="draft.role"></label>
+    <label>Link al profilo (facoltativo)<input type="url" [(ngModel)]="url"></label>
+    <label><input type="checkbox" [(ngModel)]="draft.ats"> Formato ATS</label>
+    <p>@for(s of sections;track s.name){<span>{{s.name}} ({{s.items.length}}) </span>}@empty{Solo profilo, nessuna sezione aggiuntiva riconosciuta.}</p>
+    <cv-paper [cv]="draft"/>
+    <div class="row">
+      <button (click)="draft=undefined;error=''">Indietro</button>
+      <button class="primary" [disabled]="!draft.name.trim()" (click)="confirm()">Crea CV</button>
+    </div>
+  }
+  @if(busy){<p role="status">Lettura in corso…</p>}
+  @if(error){<p role="alert">{{error}}</p>}
+</dialog>
