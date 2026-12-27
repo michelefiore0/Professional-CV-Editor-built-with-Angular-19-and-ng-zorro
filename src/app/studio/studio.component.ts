@@ -1,3 +1,4 @@
+import { LinkedInComponent } from './linkedin.component';
 import { InterviewComponent } from "./interview.component";
 import { insertProject } from "./interview";
 import { developerSample } from './developer';
@@ -8,7 +9,7 @@ import { PaperComponent } from './paper.component';
 import { maxBytes } from '../models/cv-file';
 
 @Component({
-  selector:'app-root', standalone:true, imports:[FormsModule,PaperComponent,InterviewComponent],
+  selector:'app-root', standalone:true, imports:[FormsModule,PaperComponent,InterviewComponent,LinkedInComponent],
   templateUrl:'./studio.html',styleUrl:'./studio.scss'
 })
 export class StudioComponent {

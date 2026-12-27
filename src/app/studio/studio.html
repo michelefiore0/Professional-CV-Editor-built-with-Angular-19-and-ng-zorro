@@ -1,4 +1,5 @@
 <div class="studio" [class.view]="preview" (input)="edited()" (change)="edited()">
+  <cv-linkedin #linkedin (apply)="open($event,true) && linkedin.close()" />
   <dialog #demoDialog aria-labelledby="demo-heading">
     <div class="demo-tools">
       <div class="row">
@@ -38,6 +39,7 @@
         <select [(ngModel)]="profile">@for(p of profiles;track p){<option>{{p}}</option>}</select>
       </label>
       <button class="primary" (click)="begin()">Crea il mio CV <span>→</span></button>
+        <button class="linkedin" (click)="linkedin.show()">Crea da LinkedIn</button>
       <button class="developer" (click)="showDeveloper(demoDialog)">Prova il CV di Michele Fiore <span>→</span></button>
       <button class="example" (click)="open(samples[selected])">Esplora il CV di esempio</button>
     </section>
@@ -60,6 +62,7 @@
         <div class="row lead"><select aria-label="Profilo iniziale" [(ngModel)]="profile">
           @for(p of profiles;track p){<option>{{p}}</option>}
         </select><button class="dark" (click)="start()">＋ Nuovo CV</button></div>
+        <button class="linkedin" (click)="linkedin.show()">Crea da LinkedIn</button>
         <button class="developer" (click)="showDeveloper(demoDialog)">Prova il CV di Michele Fiore <span>→</span></button>
         <details open>
           <summary>Profilo personale</summary>
